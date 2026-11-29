@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { getLang, localize, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = ui[lang];
+const [line1, line2, line3] = t.hero.lines;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-media">
+    <img
+      src="/images/hero/dj-kalimba-booth.webp"
+      srcset="/images/hero/dj-kalimba-booth-900.webp 900w, /images/hero/dj-kalimba-booth.webp 1672w"
+      sizes="100vw"
+      alt=""
+      width="1672"
+      height="941"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
+  <div class="hero-beams" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="container">
+    <div class="hero-content">
+      <p class="eyebrow">{t.hero.eyebrow}</p>
+      <h1 id="hero-title">
+        <span>{line1}</span>
+        <span class="gradient-text">{line2}</span>
+        <span>{line3}</span>
+      </h1>
+      <p class="lead">{t.hero.lead}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={localize(lang, '/quote')}>{t.requestQuote} <Icon name="arrow" /></a>
+        <a class="btn btn-ghost" href="#services">{t.hero.explore}</a>
+      </div>
+      <div class="hero-meta">
+        <a href={site.phone.href}><Icon name="phone" /> {site.phone.display}</a>
+        <a href={site.instagram.href} target="_blank" rel="noopener"><Icon name="instagram" /> @{site.instagram.handle}</a>
+        <span><Icon name="pin" /> {t.areaShort}</span>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#services"><span class="sr-only">{t.hero.scroll}</span></a>
+</section>

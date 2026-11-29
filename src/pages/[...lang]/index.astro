@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Marquee from '../../components/Marquee.astro';
+import DjSection from '../../components/DjSection.astro';
+import OfferSection from '../../components/OfferSection.astro';
+import PrintsSection from '../../components/PrintsSection.astro';
+import InstagramBand from '../../components/InstagramBand.astro';
+import BookingSteps from '../../components/BookingSteps.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { photoBooths, experiences } from '../../data/services';
+import { getLang, langPaths, ui } from '../../i18n';
+
+export const getStaticPaths = () => langPaths();
+
+const lang = getLang(Astro.url);
+const t = ui[lang].home;
+---
+
+<BaseLayout title={t.title} description={t.description}>
+  <Hero />
+  <Marquee />
+
+  <!-- Three tabs: DJ, photo booths, experiences. Without JavaScript the panels simply show one after the other. -->
+  <div id="services-start" aria-hidden="true"></div>
+  <div class="tabs-bar">
+    <div class="container">
+      <div class="tabs" role="tablist" aria-label={t.tabs.label} data-tabs>
+        <button class="tab" type="button" role="tab" id="tab-dj" aria-controls="panel-dj" aria-selected="true">
+          <Icon name="music" /> <span>{t.tabs.dj}</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-booths" aria-controls="panel-booths" aria-selected="false" tabindex="-1">
+          <Icon name="camera" /> <span>{t.tabs.booths}</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-experiences" aria-controls="panel-experiences" aria-selected="false" tabindex="-1">
+          <Icon name="sparkles" /> <span>{t.tabs.experiences}</span>
+        </button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel is-active" id="panel-dj" role="tabpanel" aria-labelledby="tab-dj">
+    <DjSection />
+  </div>
+
+  <div class="tab-panel" id="panel-booths" role="tabpanel" aria-labelledby="tab-booths">
+    <OfferSection
+      id="photo-booths"
+      eyebrow={t.boothsEyebrow}
+      title={t.boothsTitle}
+      lead={t.boothsLead}
+      items={photoBooths[lang]}
+      linkMode="details"
+      detailsPage="/photo-booths"
+      featureFirst
+    />
+
+    <PrintsSection />
+  </div>
+
+  <div class="tab-panel" id="panel-experiences" role="tabpanel" aria-labelledby="tab-experiences">
+    <OfferSection
+      id="experiences"
+      eyebrow={t.expEyebrow}
+      title={t.expTitle}
+      lead={t.expLead}
+      items={experiences[lang]}
+      linkMode="details"
+      detailsPage="/experiences"
+    />
+  </div>
+
+  <section class="section section-alt" aria-label="Instagram">
+    <div class="container">
+      <InstagramBand />
+    </div>
+  </section>
+
+  <section class="section" id="booking" aria-labelledby="booking-title">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <p class="eyebrow" set:html={t.bookingEyebrow} />
+        <h2 id="booking-title" set:html={t.bookingTitle} />
+        <p class="lead">{t.bookingLead}</p>
+      </div>
+      <BookingSteps />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  import '../../scripts/tabs';
+</script>

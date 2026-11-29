@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import { djHighlights, eventTypes, quoteServices } from '../data/services';
+import { getLang, localize, ui } from '../i18n';
+
+interface Props {
+  id?: string;
+  showLink?: boolean;
+}
+const { id = 'services', showLink = true } = Astro.props;
+const lang = getLang(Astro.url);
+const t = ui[lang].dj;
+const djService = encodeURIComponent(quoteServices[lang][0]);
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="split">
+      <div class="split-media logo-media" data-reveal>
+        <img src="/images/logo/dj-kalimba-logo.webp" alt={t.alt} width="640" height="640" loading="lazy" decoding="async" />
+      </div>
+      <div data-reveal style="--d:120ms">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id={`${id}-title`} set:html={t.title} />
+        <p class="lead">{t.lead}</p>
+        <ul class="check-list">
+          {djHighlights[lang].map((h) => (
+            <li>
+              <span class="icon-wrap"><Icon name={h.icon} /></span>
+              <div><strong>{h.title}</strong><span>{h.text}</span></div>
+            </li>
+          ))}
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={localize(lang, `/quote?service=${djService}`)}>{t.availability} <Icon name="arrow" /></a>
+          {showLink && <a class="btn btn-ghost" href={localize(lang, '/dj-services')}>{t.more}</a>}
+        </div>
+      </div>
+    </div>
+
+    <div class="events-row" data-reveal>
+      <p class="eyebrow">{t.eventsEyebrow}</p>
+      <ul class="event-chips" role="list">
+        {eventTypes[lang].map((e) => <li><Icon name={e.icon} /> {e.name}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

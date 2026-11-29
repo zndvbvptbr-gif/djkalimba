@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import type { Offering } from '../data/services';
+
+interface Props {
+  item: Offering;
+  link: { href: string; label: string };
+  delay?: number;
+}
+const { item, link, delay = 0 } = Astro.props;
+---
+
+<article class="offer" id={item.id} data-accent={item.accent} data-reveal style={`--d:${delay}ms`}>
+  <div class:list={['offer-media', { 'is-whole': item.video || item.portrait }]} style={`--still: url(${item.image})`}>
+    {item.video ? (
+      <video muted loop playsinline preload="none" poster={item.image} aria-label={item.alt} data-autoplay width="800" height="600">
+        <source src={item.video} type="video/mp4" />
+      </video>
+    ) : (
+      <img src={item.image} alt={item.alt} width="1200" height="900" loading="lazy" decoding="async" />
+    )}
+  </div>
+  <div class="offer-body">
+    <span class="offer-tag">{item.tagline}</span>
+    <h3>{item.name}</h3>
+    <p>{item.text}</p>
+    <a class="offer-link" href={link.href}>{link.label} <Icon name="arrow" /></a>
+  </div>
+</article>

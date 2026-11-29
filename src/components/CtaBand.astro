@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { getLang, localize, ui } from '../i18n';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const lang = getLang(Astro.url);
+const t = ui[lang];
+const { title = t.cta.title, text = t.cta.text } = Astro.props;
+---
+
+<section class="section" aria-label={t.cta.label}>
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div class="btn-row">
+        <a class="btn btn-dark" href={localize(lang, '/quote')}>{t.requestQuote} <Icon name="arrow" /></a>
+        <a class="btn btn-outline" href={site.phone.href}><Icon name="phone" /> {t.cta.call} {site.phone.display}</a>
+      </div>
+    </div>
+  </div>
+</section>

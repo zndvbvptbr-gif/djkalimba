@@ -1,0 +1,16 @@
+---
+import { eventTypes } from '../data/services';
+import { getLang } from '../i18n';
+const names = eventTypes[getLang(Astro.url)].map((e) => e.name);
+---
+
+<div class="marquee">
+  <div class="marquee-track">
+    <div>{names.map((n) => <span>{n}</span>)}</div>
+    <div aria-hidden="true">{names.map((n) => <span>{n}</span>)}</div>
+  </div>
+</div>
+
+<style>
+  .marquee-track > div { display: flex; }
+</style>

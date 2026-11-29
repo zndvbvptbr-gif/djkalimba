@@ -1,0 +1,41 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+import { getLang, localize, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = ui[lang];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <Logo />
+        <p>{t.footer.about} {site.serviceArea[lang]}.</p>
+      </div>
+      <div>
+        <h2>{t.footer.explore}</h2>
+        <ul>
+          {nav[lang].map((item) => <li><a href={localize(lang, item.href)}>{item.label}</a></li>)}
+          <li><a href={localize(lang, '/quote')}>{t.requestQuote}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{t.footer.contact}</h2>
+        <ul>
+          <li><a href={site.phone.href}><Icon name="phone" /> {site.phone.display}</a></li>
+          <li><a href={site.email.href}><Icon name="mail" /> {site.email.display}</a></li>
+          <li><a href={site.instagram.href} target="_blank" rel="noopener"><Icon name="instagram" /> @{site.instagram.handle}</a></li>
+          <li><a href={localize(lang, '/quote#contact')}><Icon name="pin" /> {t.areaShort}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {site.name}. {t.footer.rights}</span>
+      <a href={localize(lang, '/privacy')}>{t.footer.privacy}</a>
+      <span>DJKalimba.com</span>
+    </div>
+  </div>
+</footer>

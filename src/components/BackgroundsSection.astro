@@ -1,0 +1,45 @@
+---
+// Photo booth background selection. Entries come from src/data/backgrounds.ts.
+// src/scripts/ring.ts shuffles them on every visit and turns them on a 3D ring, like the prints.
+import Icon from './Icon.astro';
+import { backgrounds } from '../data/backgrounds';
+import { getLang, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = ui[lang].backgrounds;
+---
+
+<section class="section" id="backgrounds" aria-labelledby="backgrounds-title">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="backgrounds-title" set:html={t.title} />
+      <p class="lead">{t.lead}</p>
+    </div>
+    {backgrounds.some((b) => b.sample) && (
+      <p class="note"><Icon name="sparkles" /><span>{t.sampleNote}</span></p>
+    )}
+    <div class="ring-stage is-small" data-ring data-reveal>
+      <div class="ring-orbit">
+        <div class="ring">
+          {backgrounds.map((b) => {
+            const name = (lang === 'es' && b.nameEs) || b.name;
+            return (
+              <figure class="ring-item" data-w="1">
+                <img src={b.src} alt={name} width="640" height="640" loading="lazy" decoding="async" />
+                <figcaption>{name}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+    <div class="ring-toggle" hidden>
+      <button class="btn btn-ghost" type="button" aria-pressed="false" data-pause={t.pause} data-play={t.play}>{t.pause}</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/ring';
+</script>

@@ -1,0 +1,193 @@
+---
+import Icon from './Icon.astro';
+import { quoteEventTypes, quoteServices } from '../data/services';
+import { site } from '../data/site';
+import { getLang, ui } from '../i18n';
+
+// Submissions go to the Formspree form in src/data/site.ts; without one, the visitor's email app opens instead.
+const endpoint = site.formEndpoint;
+const lang = getLang(Astro.url);
+const f = ui[lang].form;
+---
+
+<div class="form-card">
+  <h2>{f.title}</h2>
+  <p class="form-intro">
+    {f.intro}{' '}
+    {f.required}<span class="req" aria-hidden="true">*</span><span class="sr-only">{f.asterisk}</span> {f.requiredEnd}
+  </p>
+
+  <form id="quote-form" novalidate data-endpoint={endpoint} data-email={site.email.display} data-i18n={JSON.stringify(f.js)}>
+    <div class="form-grid">
+      <div class="field">
+        <label for="q-name">{f.name} <span class="req" aria-hidden="true">*</span></label>
+        <input id="q-name" name="name" type="text" autocomplete="name" required aria-describedby="q-name-error" />
+        <p class="field-error" id="q-name-error"></p>
+      </div>
+      <div class="field">
+        <label for="q-email">{f.email} <span class="req" aria-hidden="true">*</span></label>
+        <input id="q-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="q-email-error" />
+        <p class="field-error" id="q-email-error"></p>
+      </div>
+      <div class="field">
+        <label for="q-phone">{f.phone} <span class="req" aria-hidden="true">*</span></label>
+        <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9\s\(\)\+\-\.]{7,}" aria-describedby="q-phone-error" />
+        <p class="field-error" id="q-phone-error"></p>
+      </div>
+      <div class="field">
+        <label for="q-type">{f.eventType} <span class="req" aria-hidden="true">*</span></label>
+        <select id="q-type" name="eventType" required aria-describedby="q-type-error">
+          <option value="">{f.choose}</option>
+          {quoteEventTypes[lang].map((t) => <option>{t}</option>)}
+        </select>
+        <p class="field-error" id="q-type-error"></p>
+      </div>
+      <div class="field">
+        <label for="q-date">{f.eventDate} <span class="req" aria-hidden="true">*</span></label>
+        <input id="q-date" name="eventDate" type="date" required aria-describedby="q-date-error" />
+        <p class="field-error" id="q-date-error"></p>
+      </div>
+      <div class="field">
+        <label for="q-guests">{f.guests}</label>
+        <input id="q-guests" name="guests" type="number" min="1" max="10000" inputmode="numeric" aria-describedby="q-guests-error" />
+        <p class="field-error" id="q-guests-error"></p>
+      </div>
+      <div class="field full">
+        <label for="q-location">{f.location}</label>
+        <input id="q-location" name="location" type="text" autocomplete="off" placeholder={f.locationPlaceholder} />
+      </div>
+
+      <fieldset class="field full">
+        <legend>{f.services}</legend>
+        <div class="choices">
+          {quoteServices[lang].map((s) => (
+            <label class="choice"><input type="checkbox" name="services" value={s} /> {s}</label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="field full">
+        <label for="q-details">{f.details}</label>
+        <textarea id="q-details" name="details" maxlength="2000" placeholder={f.detailsPlaceholder}></textarea>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="q-company">{f.honeypot}</label>
+        <input id="q-company" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{f.submit} <Icon name="arrow" /></button>
+      <a class="btn btn-ghost" href={site.phone.href}><Icon name="phone" /> {f.orCall} {site.phone.display}</a>
+    </div>
+    <div class="form-status" role="status" aria-live="polite" tabindex="-1" data-status></div>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#quote-form');
+
+  if (form) {
+    const t = JSON.parse(form.dataset.i18n ?? '{}');
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const dateInput = form.querySelector<HTMLInputElement>('#q-date')!;
+    const email = form.dataset.email ?? '';
+    const endpoint = form.dataset.endpoint ?? '';
+
+    // Don't allow dates in the past (local time).
+    const now = new Date();
+    dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    // Preselect a service from ?service=... (links on the booth and experience cards).
+    const wanted = new URLSearchParams(location.search).get('service');
+    if (wanted) {
+      form.querySelectorAll<HTMLInputElement>('input[name="services"]').forEach((box) => {
+        if (box.value.toLowerCase() === wanted.toLowerCase()) box.checked = true;
+      });
+    }
+
+    const messages: Record<string, (el: HTMLInputElement) => string> = {
+      name: () => t.name,
+      email: (el) => (el.validity.valueMissing ? t.emailMissing : t.emailBad),
+      phone: (el) => (el.validity.valueMissing ? t.phoneMissing : t.phoneBad),
+      eventType: () => t.eventType,
+      eventDate: (el) => (el.validity.valueMissing ? t.dateMissing : t.datePast),
+      guests: () => t.guests,
+    };
+
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement>('input[aria-describedby], select[aria-describedby]'));
+
+    const check = (el: HTMLInputElement) => {
+      const error = document.getElementById(el.getAttribute('aria-describedby')!)!;
+      const ok = el.checkValidity();
+      el.setAttribute('aria-invalid', String(!ok));
+      error.textContent = ok ? '' : (messages[el.name]?.(el) ?? el.validationMessage);
+      return ok;
+    };
+
+    fields.forEach((el) =>
+      el.addEventListener('blur', () => {
+        if (el.value || el.getAttribute('aria-invalid') === 'true') check(el);
+      }),
+    );
+
+    const show = (kind: 'ok' | 'err', html: string) => {
+      status.className = `form-status ${kind}`;
+      status.innerHTML = html;
+      status.focus();
+    };
+
+    const contactLine = `${t.emailUs} <a href="mailto:${email}">${email}</a> ${t.orCall} <a href="tel:+16614317431">661-431-7431</a>.`;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const invalid = fields.filter((el) => !check(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (data.get('_gotcha')) return; // spam bot
+
+      const services = data.getAll('services').join(', ') || t.notSure;
+      const subject = `${t.subject}: ${data.get('eventType')} ${t.on} ${data.get('eventDate')}`;
+
+      if (endpoint) {
+        submit.disabled = true;
+        try {
+          data.set('services', services);
+          data.set('_subject', subject); // email subject in your inbox; replies go to their "email" field
+          const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          show('ok', t.sent);
+        } catch {
+          // Keep what they typed so nothing is lost.
+          show('err', `${t.failed} ${contactLine}`);
+        } finally {
+          submit.disabled = false;
+        }
+        return;
+      }
+
+      const l = t.labels;
+      const lines = [
+        `${l.name}: ${data.get('name')}`,
+        `${l.email}: ${data.get('email')}`,
+        `${l.phone}: ${data.get('phone')}`,
+        `${l.eventType}: ${data.get('eventType')}`,
+        `${l.eventDate}: ${data.get('eventDate')}`,
+        `${l.location}: ${data.get('location') || t.notProvided}`,
+        `${l.guests}: ${data.get('guests') || t.notProvided}`,
+        `${l.services}: ${services}`,
+        '',
+        `${l.details}: ${data.get('details') || t.none}`,
+      ];
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      show('ok', `${t.mailto} ${contactLine}`);
+    });
+  }
+</script>

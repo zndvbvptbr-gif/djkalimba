@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import ContactCard from '../../components/ContactCard.astro';
+import BookingSteps from '../../components/BookingSteps.astro';
+import { langPaths, useText } from '../../i18n';
+
+export const getStaticPaths = () => langPaths();
+
+const t = useText(Astro.url).quotePage;
+---
+
+<BaseLayout title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} />
+  <section class="section" style="padding-top: 0" aria-label={t.sectionLabel}>
+    <div class="container quote-layout">
+      <QuoteForm />
+      <ContactCard />
+    </div>
+  </section>
+  <section class="section section-alt" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">{t.howEyebrow}</p>
+        <h2 id="how-title">{t.howTitle}</h2>
+      </div>
+      <BookingSteps />
+    </div>
+  </section>
+</BaseLayout>

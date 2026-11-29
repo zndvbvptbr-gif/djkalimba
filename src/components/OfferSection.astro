@@ -1,0 +1,42 @@
+---
+// A section of offering cards (photo booths or special experiences).
+import OfferCard from './OfferCard.astro';
+import type { Offering } from '../data/services';
+import { getLang, localize, ui } from '../i18n';
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  items: Offering[];
+  /** 'details' links each card to its page; 'quote' links to the quote form with the service preselected. */
+  linkMode: 'details' | 'quote';
+  detailsPage?: string;
+  featureFirst?: boolean;
+  alt?: boolean;
+}
+
+const { id, eyebrow, title, lead, items, linkMode, detailsPage = '', featureFirst = false, alt = false } = Astro.props;
+const lang = getLang(Astro.url);
+const t = ui[lang];
+
+const linkFor = (name: string, itemId: string) =>
+  linkMode === 'quote'
+    ? { href: localize(lang, `/quote?service=${encodeURIComponent(name)}`), label: t.requestThis }
+    : { href: localize(lang, `${detailsPage}#${itemId}`), label: t.learnMore };
+---
+
+<section class:list={['section', { 'section-alt': alt }]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow" set:html={eyebrow} />
+      <h2 id={`${id}-title`} set:html={title} />
+      <p class="lead">{lead}</p>
+    </div>
+    <div class:list={['offer-grid', { 'feature-first': featureFirst }]}>
+      {items.map((item, i) => <OfferCard item={item} link={linkFor(item.name, item.id)} delay={(i % 3) * 90} />)}
+    </div>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,13 @@
+---
+import { useText } from '../i18n';
+const steps = useText(Astro.url).steps;
+---
+
+<ol class="steps">
+  {steps.map((s, i) => (
+    <li data-reveal style={`--d:${i * 90}ms`}>
+      <strong>{s.title}</strong>
+      <span>{s.text}</span>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,50 @@
+---
+// Photo booth prints (2x6 strips and 4x6 prints). Entries come from src/data/prints.ts.
+// src/scripts/ring.ts shuffles them on every visit and turns them on a 3D ring.
+import Icon from './Icon.astro';
+import { prints } from '../data/prints';
+import { getLang, ui } from '../i18n';
+
+interface Props {
+  alt?: boolean;
+}
+const { alt = true } = Astro.props;
+const lang = getLang(Astro.url);
+const t = ui[lang].prints;
+// Default pixel sizes only reserve space while images load; each print keeps its own shape.
+const dims = { '2x6': [600, 1800], '4x6': [1200, 1800] } as const;
+// Width in print heights: 2x6 strip 1/3, upright 4x6 2/3, sideways 4x6 (shown at 2/3 height) 1.
+const widthOf = (p: (typeof prints)[number]) => (p.landscape ? 1 : p.size === '4x6' ? 2 / 3 : 1 / 3);
+---
+
+<section class:list={['section', { 'section-alt': alt }]} id="prints" aria-labelledby="prints-title">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="prints-title" set:html={t.title} />
+      <p class="lead">{t.lead}</p>
+    </div>
+    {prints.some((p) => p.placeholder) && (
+      <p class="note"><Icon name="camera" /><span>{t.placeholderNote}</span></p>
+    )}
+    <div class="ring-stage" data-ring data-reveal>
+      <div class="ring-orbit">
+        <div class="ring">
+          {prints.map((p) => (
+            <figure class="ring-item" data-w={widthOf(p)} data-landscape={p.landscape}>
+              <img src={p.src} alt={(lang === 'es' && p.altEs) || p.alt} width={dims[p.size][p.landscape ? 1 : 0]} height={dims[p.size][p.landscape ? 0 : 1]} loading="lazy" decoding="async" />
+              <figcaption>{t.sizes[p.size]}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+    <div class="ring-toggle" hidden>
+      <button class="btn btn-ghost" type="button" aria-pressed="false" data-pause={t.pause} data-play={t.play}>{t.pause}</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/ring';
+</script>

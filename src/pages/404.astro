@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<BaseLayout title="Page Not Found | DJ Kalimba" description="This page could not be found.">
+  <PageHero eyebrow="404" title="This track skipped." lead="The page you’re looking for doesn’t exist. Let’s get you back to the party.">
+    <div class="btn-row" style="margin-top: 28px">
+      <a class="btn btn-primary" href="/">Back to Home</a>
+      <a class="btn btn-ghost" href="/quote">Request a Quote</a>
+    </div>
+  </PageHero>
+</BaseLayout>

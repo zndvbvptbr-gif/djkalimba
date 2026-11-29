@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { getLang, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = ui[lang].contact;
+---
+
+<aside class="contact-card" id="contact" aria-labelledby="contact-title">
+  <p class="eyebrow">{t.eyebrow}</p>
+  <h2 id="contact-title">{t.title}</h2>
+  <p>{t.text}</p>
+  <ul class="contact-list">
+    <li>
+      <a href={site.phone.href}>
+        <span class="icon-wrap"><Icon name="phone" /></span>
+        <span><small>{t.callOrText}</small><strong>{site.phone.display}</strong></span>
+      </a>
+    </li>
+    <li>
+      <a href={site.phone.sms}>
+        <span class="icon-wrap"><Icon name="chat" /></span>
+        <span><small>{t.textUs}</small><strong>{site.phone.display}</strong></span>
+      </a>
+    </li>
+    <li>
+      <a href={site.email.href}>
+        <span class="icon-wrap"><Icon name="mail" /></span>
+        <span><small>{t.email}</small><strong>{site.email.display}</strong></span>
+      </a>
+    </li>
+    <li>
+      <a href={site.instagram.href} target="_blank" rel="noopener">
+        <span class="icon-wrap"><Icon name="instagram" /></span>
+        <span><small>Instagram</small><strong>@{site.instagram.handle}</strong></span>
+      </a>
+    </li>
+    <li>
+      <div class="row">
+        <span class="icon-wrap"><Icon name="pin" /></span>
+        <span><small>{t.area}</small><strong>{site.serviceArea[lang]}</strong></span>
+      </div>
+    </li>
+  </ul>
+</aside>

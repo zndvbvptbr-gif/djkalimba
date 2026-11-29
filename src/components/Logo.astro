@@ -1,0 +1,12 @@
+---
+// DJ Kalimba logo: the round DJ Kalimba Entertainment badge next to the name.
+import { getLang, localize, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const href = localize(lang, '/');
+---
+
+<a class="logo" href={href} aria-label={ui[lang].homeLabel}>
+  <img class="logo-mark" src="/images/logo/dj-kalimba-logo-112.webp" alt="" width="112" height="112" />
+  <span class="logo-word">DJ Kalimba</span>
+</a>

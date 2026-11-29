@@ -1,0 +1,68 @@
+---
+// "DJ Chat": a round button in the bottom corner that opens set questions and answers (src/data/faq.ts).
+// No AI. Visitors can also leave their email or phone with a question; it is sent the same way as the
+// quote form (the Formspree form in src/data/site.ts, or the visitor's email app when that is empty).
+import Icon from './Icon.astro';
+import { faq } from '../data/faq';
+import { site } from '../data/site';
+import { getLang, ui } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = ui[lang].chat;
+const items = faq[lang];
+---
+
+<div class="chat" data-chat data-endpoint={site.formEndpoint} data-email={site.email.display} data-faq={JSON.stringify(items)} data-i18n={JSON.stringify(t.js)}>
+  <section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
+    <header class="chat-head">
+      <img src="/images/logo/dj-kalimba-logo-112.webp" alt="" width="40" height="40" />
+      <div>
+        <strong id="chat-title">{t.title}</strong>
+        <small>{t.subtitle}</small>
+      </div>
+      <button class="chat-close" type="button" aria-label={t.close} data-chat-close>
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+
+    <div class="chat-log" aria-live="polite" data-lenis-prevent>
+      <p class="msg bot">{t.greeting}</p>
+    </div>
+
+    <div class="chat-options" data-chat-options>
+      {items.map((item, i) => <button class="chat-chip" type="button" data-q={i}>{item.q}</button>)}
+      <button class="chat-chip is-gold" type="button" data-chat-leave>{t.leaveMessage}</button>
+    </div>
+
+    <form class="chat-form" novalidate hidden data-chat-form>
+      <p class="chat-form-intro">{t.formIntro}</p>
+      <label>
+        <span>{t.name}</span>
+        <input name="name" type="text" autocomplete="name" />
+      </label>
+      <label>
+        <span>{t.contact} <span class="req" aria-hidden="true">*</span></span>
+        <input name="contact" type="text" autocomplete="email" required />
+      </label>
+      <label>
+        <span>{t.message} <span class="req" aria-hidden="true">*</span></span>
+        <textarea name="message" rows="3" required></textarea>
+      </label>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="chat-status" role="status" data-chat-status></p>
+      <div class="chat-form-actions">
+        <button class="btn btn-ghost" type="button" data-chat-back>{t.back}</button>
+        <button class="btn btn-primary" type="submit">{t.send}</button>
+      </div>
+    </form>
+  </section>
+
+  <button class="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel" data-chat-open>
+    <Icon name="chat" />
+    <span class="sr-only">{t.open}</span>
+  </button>
+</div>
+
+<script>
+  import '../scripts/chat';
+</script>

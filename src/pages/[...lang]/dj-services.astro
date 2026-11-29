@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import DjSection from '../../components/DjSection.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { langPaths, useText } from '../../i18n';
+
+export const getStaticPaths = () => langPaths();
+
+const t = useText(Astro.url).djPage;
+---
+
+<BaseLayout title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.heading} lead={t.lead} />
+  <DjSection id="dj" showLink={false} />
+  <CtaBand title={t.ctaTitle} text={t.ctaText} />
+</BaseLayout>
