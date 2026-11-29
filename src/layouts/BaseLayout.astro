@@ -67,7 +67,11 @@ const jsonLd = {
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&display=swap"
     />
 
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Safety net: send visitors from http:// to the secure https:// site (GitHub's own redirect can lag).
+      if (location.protocol === 'http:' && location.hostname.endsWith('djkalimba.com')) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+      document.documentElement.classList.add('js');
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
